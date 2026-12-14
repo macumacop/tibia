@@ -100,12 +100,8 @@ p{margin:0}
 @keyframes rise{50%{transform:scale(1.12,1.18)}}
 .clockw{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:7px}
 .clockw small{font-size:12px;opacity:.82}
-.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.clock>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 2px 6px;text-align:center;overflow:hidden}
-.clock .dg{display:inline-block;font-family:var(--f-mono);font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}
-.clock .dg.fl{animation:flip .4s var(--spring)}
-@keyframes flip{from{transform:translateY(-70%);opacity:0}}
-.clock span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-top:2px}
+.lastday{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 14px;font-size:13px}
+.lastday b{font-size:17px;font-weight:800;text-transform:capitalize;text-align:right}
 .cupo{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:6px}
 .cupo-t{display:flex;justify-content:space-between;font-size:12.5px}
 .cupo-t b{color:var(--butter);font-size:14px;display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
@@ -508,7 +504,7 @@ body.novote .app{padding-bottom:120px}
         <div class="oven-t">
           <span class="eyebrow"><i class="live"></i>Próxima hornada</span>
           <h1 id="heroDay">Lunes 12 de octubre</h1>
-          <p class="sub">Horneamos solo lo que se pide. Sale del horno a las <b id="bakeTxt">4:00 p. m.</b> y te llega tibia.</p>
+          <p class="sub">Horneamos solo lo que se pide. Se hornea el mismo día y te llega tibia.</p>
         </div>
         <svg class="oven-art" id="ovenArt" viewBox="0 0 120 112" aria-hidden="true">
           <defs><radialGradient id="ovGlow" cx="50%" cy="65%" r="75%"><stop offset="0" stop-color="#FFD66E"/><stop offset=".55" stop-color="#F0872A"/><stop offset="1" stop-color="#7E2E0D"/></radialGradient></defs>
@@ -516,7 +512,7 @@ body.novote .app{padding-bottom:120px}
           <rect x="6" y="20" width="108" height="88" rx="14" fill="#6B4430"/>
           <rect x="6" y="20" width="108" height="22" rx="14" fill="#80543A"/><rect x="6" y="32" width="108" height="10" fill="#80543A"/>
           <circle cx="21" cy="31" r="4.8" fill="#F4B629"/><circle cx="35" cy="31" r="4.8" fill="#E9D7BF"/>
-          <rect x="62" y="25" width="42" height="12" rx="4" fill="#24130A"/><text x="83" y="34.2" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#F4B629">16:00</text>
+          <rect x="62" y="25" width="42" height="12" rx="4" fill="#24130A"/>
           <rect x="40" y="45" width="40" height="4" rx="2" fill="#E9D7BF"/>
           <rect x="15" y="52" width="90" height="48" rx="10" fill="#24130A"/>
           <rect class="glow" x="19" y="56" width="82" height="40" rx="8" fill="url(#ovGlow)"/>
@@ -529,13 +525,7 @@ body.novote .app{padding-bottom:120px}
           <path d="M25 61h13l-9 18h-8z" fill="#fff" opacity=".14"/>
         </svg>
         <div class="clockw">
-          <small id="cutLbl">Recibimos pedidos hasta un día antes. Cierra en:</small>
-          <div class="clock" id="clock">
-            <div><b id="cD"></b><span>días</span></div>
-            <div><b id="cH"></b><span>horas</span></div>
-            <div><b id="cM"></b><span>min</span></div>
-            <div><b id="cS"></b><span>seg</span></div>
-          </div>
+          <div class="lastday" id="lastDay"><span id="ldA">Puedes pedir hasta</span><b id="ldB">…</b></div>
         </div>
         <div class="closed-note" id="closedNote" hidden></div>
         <div class="cupo">
@@ -547,7 +537,7 @@ body.novote .app{padding-bottom:120px}
 
       <div class="how">
         <span><i>1</i>Pide hasta<span id="cutB">un día antes</span></span>
-        <span><i>2</i>Horneamos<br>a las <span id="bakeShort">4&nbsp;p.&nbsp;m.</span></span>
+        <span><i>2</i>Horneamos<span>tu pedido</span></span>
         <span><i>3</i>Domicilio<br>gratis</span>
       </div>
 
@@ -686,7 +676,7 @@ body.novote .app{padding-bottom:120px}
 const API_URL='/api';   // función de Cloudflare que protege la hoja (functions/api)
 
 const DEFAULTS={
-  config:{abierta:true,dias:[1,3,5],horaHorneado:16,mismoDia:false,cupo:30,bandeja:15,whatsapp:'573132777667',
+  config:{abierta:true,dias:[1,3,5],mismoDia:false,cupo:30,bandeja:15,whatsapp:'573132777667',
     precioUnidad:5000,caja4:18000,caja6:26000,recargo:1500,franjas:['4:30 – 6:00 p. m.','6:00 – 7:30 p. m.'],
     votacion:{activa:true,pregunta:'¿Qué sabor horneamos en noviembre?',cierre:'31 de octubre'}},
   productos:[
@@ -717,7 +707,6 @@ const restart=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;
 function roll(el,to,f=fmt){if(!el)return;const from=+(el.dataset.v||0);el.dataset.v=to;if(reduced||from===to||document.hidden){el.textContent=f(to);return}
   const t0=performance.now(),D=500;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=f(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function placePill(wrap,btn,anim=true){const p=wrap&&wrap.querySelector(':scope>.pill');if(!p||!btn)return;if(!anim)p.style.transition='none';p.style.width=btn.offsetWidth+'px';p.style.transform=`translateX(${btn.offsetLeft}px)`;if(!anim){void p.offsetWidth;p.style.transition=''}}
-const hourTxt=(h,short)=>{const hh=Math.floor(h),mm=Math.round((h-hh)*60),ap=hh>=12?'p. m.':'a. m.',h12=((hh+11)%12)+1;return short&&!mm?`${h12} ${ap}`:`${h12}:${String(mm).padStart(2,'0')} ${ap}`};
 
 /* ---------- Datos (se reemplazan con los de la hoja) ---------- */
 let CFG,FLAVORS=[],F={},CANDS=[],OCUP={},CERR=new Set(),BOXES={},PAYS=[['Nequi','i-phone'],['Llave Bre-B','i-key'],['Efectivo','i-cash']];
@@ -834,16 +823,14 @@ function updateCupo(){const t=taken(hornIdx),mine=cartCount()+slots.length,cap=C
   if(!loaded){$('#cupoLeft').textContent='…';return}
   roll($('#cupoLeft'),Math.max(0,cap-t-mine),String);
   $('#trTaken').style.width=Math.min(100,t/cap*100)+'%';$('#trMine').style.width=(Math.max(0,Math.min(mine,cap-t))/cap*100)+'%'}
-function setDigits(id,str){const el=$('#'+id);const old=el.dataset.s||'';if(old===str)return;el.dataset.s=str;
-  el.innerHTML=[...str].map((ch,i)=>`<span class="dg${old[i]!==ch&&old?' fl':''}">${ch}</span>`).join('')}
 function tick(){const now=new Date();
   if(horns.length&&now>=horns[0].cut){horns=nextBakes(3);hornIdx=0;buildHorns();setHeroDay(true);updateCupo();loadData()}
-  if(!horns.length){['cD','cH','cM','cS'].forEach(id=>setDigits(id,'–'));return}
-  const h=horns[hornIdx];let ms=Math.max(0,h.cut-now);const d=Math.floor(ms/864e5);ms-=d*864e5;const hh=Math.floor(ms/36e5);ms-=hh*36e5;const mm=Math.floor(ms/6e4);ms-=mm*6e4;const ss=Math.floor(ms/1e3);
-  setDigits('cD',String(d));setDigits('cH',pad(hh));setDigits('cM',pad(mm));setDigits('cS',pad(ss));
-  const wd=d=>d.toLocaleDateString('es-CO',{weekday:'long'}),prev=new Date(h.day.getFullYear(),h.day.getMonth(),h.day.getDate()-1);
-  $('#cutLbl').textContent=CFG.mismoDia?(isToday(h)?'Recibimos pedidos hasta hoy. Cierra en:':`Recibimos pedidos hasta el ${wd(h.day)}, el mismo día. Cierra en:`):`Recibimos pedidos hasta el ${wd(prev)}, un día antes. Cierra en:`}
-function applyTexts(){$('#bakeTxt').textContent=hourTxt(CFG.horaHorneado);$('#bakeShort').textContent=hourTxt(CFG.horaHorneado,true);$('#cutB').textContent=CFG.mismoDia?'el mismo día':'un día antes';
+  if(!horns.length)return;
+  // Último día para pedir = el día anterior al límite (el límite es la medianoche que cierra ese día)
+  const h=horns[hornIdx],L=new Date(h.cut.getFullYear(),h.cut.getMonth(),h.cut.getDate()-1),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),dd=Math.round((L-t0)/864e5);
+  $('#ldA').textContent=dd<=0?'Último día para pedir':dd===1?'Puedes pedir hasta':'Puedes pedir hasta el';
+  $('#ldB').textContent=dd<=0?'hoy':dd===1?'mañana':`${L.toLocaleDateString('es-CO',{weekday:'long'})} ${L.getDate()}`}
+function applyTexts(){$('#cutB').textContent=CFG.mismoDia?'el mismo día':'un día antes';
   $('#flavCount').textContent=`${FLAVORS.length} ${FLAVORS.length===1?'sabor':'sabores'} · toca para agregar`;
   const cn=$('#closedNote');cn.hidden=shopOpen();cn.textContent=!CFG.abierta?'Por ahora no estamos recibiendo pedidos. Vuelve pronto: anunciamos la próxima hornada por WhatsApp.':'No hay hornadas programadas en las próximas semanas. Escríbenos por WhatsApp.';
   $('.clockw').hidden=!shopOpen();
@@ -980,7 +967,7 @@ $('#pays').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 $('#fLegal').addEventListener('change',()=>{$('#legalL').classList.remove('need');$('#err').textContent='';buzz(6)});
 
 function renderItems(){const h=horns[hornIdx];
-  $('#recap').innerHTML=h?`${cookie(LOGO,5)}<span>Hornada del <b>${longDay(h).toLowerCase()}</b> · sale a las ${hourTxt(CFG.horaHorneado)}</span>`:`${cookie(LOGO,5)}<span>No hay hornadas disponibles por ahora.</span>`;
+  $('#recap').innerHTML=h?`${cookie(LOGO,5)}<span>Hornada del <b>${longDay(h).toLowerCase()}</b></span>`:`${cookie(LOGO,5)}<span>No hay hornadas disponibles por ahora.</span>`;
   cart=cart.filter(it=>Object.keys(it.comp).every(id=>F[id]));
   if(!cart.length){$('#items').innerHTML=`<div class="empty-cart"><span class="ec">${cookie(LOGO,9,1)}</span><b>Todavía no tienes galletas en tu pedido</b><span>Elige una caja y llénala con tus sabores.</span><button class="btn dark press" id="goBuild">Armar mi caja</button></div>`;$('#formFields').hidden=true;$('#shFoot').hidden=true;return}
   $('#formFields').hidden=false;$('#shFoot').hidden=false;
@@ -991,7 +978,7 @@ $('#items').addEventListener('click',e=>{const d=e.target.closest('[data-del]');
 
 function totals(){cart.forEach(it=>it.price=priceFor(it.type,it.comp));const sub=cart.reduce((a,b)=>a+b.price,0);return{sub,total:sub}}
 function waText(){const h=horns[hornIdx],{sub,total}=totals();const name=$('#fName').value.trim(),addr=$('#fAddr').value.trim(),cash=$('#fCash').value.trim();
-  let t=`¡Hola, Kuki! 🍪 Quiero hacer un pedido.\n\n*Pedido ${draftCode}*\n*Hornada:* ${h?longDay(h).toLowerCase():'(sin fecha)'}, sale a las ${hourTxt(CFG.horaHorneado)}.\n\n`;
+  let t=`¡Hola, Kuki! 🍪 Quiero hacer un pedido.\n\n*Pedido ${draftCode}*\n*Hornada:* ${h?longDay(h).toLowerCase():'(sin fecha)'}.\n\n`;
   cart.forEach(it=>t+=`• ${BOXES[it.type].label}: ${compText(it.comp)} — ${fmt(it.price)}\n`);
   t+=`\nSubtotal: ${fmt(sub)}\nDomicilio: gratis\n*Total: ${fmt(total)}*\n\n`;
   t+=`*Entrega:* domicilio a ${addr||'(dirección)'}. Franja ${slotT}.\n`;
@@ -1029,8 +1016,8 @@ $('#sendWa').addEventListener('click',e=>{const m=validate();if(m){e.preventDefa
   const dd=h.day.toLocaleDateString('es-CO',{weekday:'long'});
   $('#tl').innerHTML=`<div class="tl-s ok"><span class="dc">✓</span><div><b>Mensaje preparado</b><span>Pedido ${draftCode} · ${fmt(total)}</span></div></div>
     <div class="tl-s"><span class="dc">2</span><div><b>Envíalo en WhatsApp</b><span>Toca enviar en el chat que se abrió</span></div></div>
-    <div class="tl-s"><span class="dc">3</span><div><b>Kuki te confirma</b><span>${when==='now'?'Te enviamos los datos de pago y confirmamos al recibir el comprobante':'Revisamos disponibilidad y horario'}</span></div></div>
-    <div class="tl-s"><span class="dc">4</span><div><b>Al horno y a tu puerta</b><span>${cap1(dd)} ${hourTxt(CFG.horaHorneado)} · entrega ${esc(slotT)} · ${when==='now'?'pago por adelantado':'pagas al recibir'}</span></div></div>`;
+    <div class="tl-s"><span class="dc">3</span><div><b>Kuki te confirma</b><span>${when==='now'?'Te enviamos los datos de pago y confirmamos al recibir el comprobante':'Revisamos disponibilidad y fecha'}</span></div></div>
+    <div class="tl-s"><span class="dc">4</span><div><b>Al horno y a tu puerta</b><span>${cap1(dd)} · entrega ${esc(slotT)} · ${when==='now'?'pago por adelantado':'pagas al recibir'}</span></div></div>`;
   $('#shForm').hidden=true;$('#shDone').hidden=false;$('#shFoot').hidden=true;$('#shTitle').textContent='Casi listo';
   cart=[];draftCode=newCode();buildHorns();refresh();buzz([20,60,20,60,40]);
   setTimeout(()=>{confetti(innerWidth/2,innerHeight*.35,120,1.2)},250)});
