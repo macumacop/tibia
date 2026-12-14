@@ -529,7 +529,7 @@ body.novote .app{padding-bottom:120px}
           <path d="M25 61h13l-9 18h-8z" fill="#fff" opacity=".14"/>
         </svg>
         <div class="clockw">
-          <small id="cutLbl">Recibimos encargos hasta las 2:00 p. m. Cierra en:</small>
+          <small id="cutLbl">Recibimos pedidos hasta un día antes. Cierra en:</small>
           <div class="clock" id="clock">
             <div><b id="cD"></b><span>días</span></div>
             <div><b id="cH"></b><span>horas</span></div>
@@ -546,7 +546,7 @@ body.novote .app{padding-bottom:120px}
       </div>
 
       <div class="how">
-        <span><i>1</i>Pide antes<br>de las <span id="cutShort">2&nbsp;p.&nbsp;m.</span></span>
+        <span><i>1</i>Pide hasta<span id="cutB">un día antes</span></span>
         <span><i>2</i>Horneamos<br>a las <span id="bakeShort">4&nbsp;p.&nbsp;m.</span></span>
         <span><i>3</i>Domicilio<br>gratis</span>
       </div>
@@ -686,7 +686,7 @@ body.novote .app{padding-bottom:120px}
 const API_URL='/api';   // función de Cloudflare que protege la hoja (functions/api)
 
 const DEFAULTS={
-  config:{abierta:true,dias:[1,3,5],horaHorneado:16,horaCorte:14,cupo:30,bandeja:15,whatsapp:'573132777667',
+  config:{abierta:true,dias:[1,3,5],horaHorneado:16,mismoDia:false,cupo:30,bandeja:15,whatsapp:'573132777667',
     precioUnidad:5000,caja4:18000,caja6:26000,recargo:1500,franjas:['4:30 – 6:00 p. m.','6:00 – 7:30 p. m.'],
     votacion:{activa:true,pregunta:'¿Qué sabor horneamos en noviembre?',cierre:'31 de octubre'}},
   productos:[
@@ -788,7 +788,7 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 function nextBakes(k){const out=[],now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   for(let i=0;out.length<k&&i<35;i++){const day=new Date(base);day.setDate(base.getDate()+i);if(!CFG.dias.includes(day.getDay())||CERR.has(dkey(day)))continue;
-    const cut=new Date(day);cut.setHours(Math.floor(CFG.horaCorte),Math.round(CFG.horaCorte%1*60),0,0);if(now<cut)out.push({day,cut,key:dkey(day)})}return out}
+    const cut=new Date(day);if(CFG.mismoDia)cut.setDate(cut.getDate()+1);if(now<cut)out.push({day,cut,key:dkey(day)})}return out}
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const longDay=h=>cap1(h.day.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}).replace(',',''));
 const wkShort=h=>cap1(h.day.toLocaleDateString('es-CO',{weekday:'short'}).replace('.',''));
@@ -841,8 +841,9 @@ function tick(){const now=new Date();
   if(!horns.length){['cD','cH','cM','cS'].forEach(id=>setDigits(id,'–'));return}
   const h=horns[hornIdx];let ms=Math.max(0,h.cut-now);const d=Math.floor(ms/864e5);ms-=d*864e5;const hh=Math.floor(ms/36e5);ms-=hh*36e5;const mm=Math.floor(ms/6e4);ms-=mm*6e4;const ss=Math.floor(ms/1e3);
   setDigits('cD',String(d));setDigits('cH',pad(hh));setDigits('cM',pad(mm));setDigits('cS',pad(ss));
-  $('#cutLbl').textContent=`Recibimos pedidos hasta las ${hourTxt(CFG.horaCorte)} ${isToday(h)?'de hoy':'del '+h.day.toLocaleDateString('es-CO',{weekday:'long'})}. Cierra en:`}
-function applyTexts(){$('#bakeTxt').textContent=hourTxt(CFG.horaHorneado);$('#bakeShort').textContent=hourTxt(CFG.horaHorneado,true);$('#cutShort').textContent=hourTxt(CFG.horaCorte,true);
+  const wd=d=>d.toLocaleDateString('es-CO',{weekday:'long'}),prev=new Date(h.day.getFullYear(),h.day.getMonth(),h.day.getDate()-1);
+  $('#cutLbl').textContent=CFG.mismoDia?(isToday(h)?'Recibimos pedidos hasta hoy. Cierra en:':`Recibimos pedidos hasta el ${wd(h.day)}, el mismo día. Cierra en:`):`Recibimos pedidos hasta el ${wd(prev)}, un día antes. Cierra en:`}
+function applyTexts(){$('#bakeTxt').textContent=hourTxt(CFG.horaHorneado);$('#bakeShort').textContent=hourTxt(CFG.horaHorneado,true);$('#cutB').textContent=CFG.mismoDia?'el mismo día':'un día antes';
   $('#flavCount').textContent=`${FLAVORS.length} ${FLAVORS.length===1?'sabor':'sabores'} · toca para agregar`;
   const cn=$('#closedNote');cn.hidden=shopOpen();cn.textContent=!CFG.abierta?'Por ahora no estamos recibiendo pedidos. Vuelve pronto: anunciamos la próxima hornada por WhatsApp.':'No hay hornadas programadas en las próximas semanas. Escríbenos por WhatsApp.';
   $('.clockw').hidden=!shopOpen();
@@ -1005,7 +1006,7 @@ function updateSum(){const{sub,total}=totals();
 let errEl=null;
 function validate(){errEl=null;if(!cart.length)return'Todavía no tienes galletas en tu pedido.';
   if(!shopOpen())return CFG.abierta?'No hay hornadas disponibles por ahora.':'Por ahora no estamos recibiendo pedidos.';
-  if(new Date()>=horns[hornIdx].cut)return'La hora de corte de esta hornada ya pasó. Elige otra fecha.';
+  if(new Date()>=horns[hornIdx].cut)return'Ya no se reciben pedidos para esta hornada. Elige otra fecha.';
   if(!$('#fAddr').value.trim()){errEl=$('#fAddr');return'Escribe tu dirección para la entrega.'}
   if(!pay){errEl=$('#pays');return when==='now'?'Elige el medio de pago: toca Nequi o Llave Bre-B.':'Elige el medio de pago: toca Nequi, Llave Bre-B o Efectivo.'}
   if(!$('#fName').value.trim()){errEl=$('#fName');return'Escribe el nombre de quien recibe el pedido.'}
@@ -1104,14 +1105,14 @@ function takeToken(){const t=tsToken;tsToken='';try{if(tsWidget!==null)turnstile
 
 /* ---------- Carga de datos desde la hoja ---------- */
 let loading=null;
-function renderAll(){const prevKey=horns[hornIdx]&&horns[hornIdx].key;horns=nextBakes(3);const k=horns.findIndex(h=>h.key===prevKey);hornIdx=k>=0?k:0;
+function renderAll(reset){const prevKey=!reset&&horns[hornIdx]&&horns[hornIdx].key;horns=nextBakes(3);const k=horns.findIndex(h=>h.key===prevKey);hornIdx=k>=0?k:0;
   applyTexts();buildHorns();setHeroDay(false);buildSizes();buildCarousel();renderBox();refresh();tick();renderVote();applyVoteVisibility();
   if(!$('#sheet').hidden&&!$('#shForm').hidden){renderChips();updateSum()}}
 function loadData(){if(!API_URL||loading)return loading;
   loading=fetch(API_URL+(API_URL.includes('?')?'&':'?')+'t='+Date.now()).then(r=>r.json()).then(d=>{if(!d||!d.ok)throw 0;
     const sig=JSON.stringify([d.config,d.productos,d.cerradas,d.votacion]);
     const first=!loaded;applyData(d);loaded=true;setupTurnstile(d.turnstileSiteKey);document.body.classList.remove('loading');
-    if(first||sig!==loadData.sig)renderAll();else{buildHorns();updateCupo();CANDS.length&&curTab==='vota'&&!$('#cands .holding')&&renderVote()}
+    if(first||sig!==loadData.sig)renderAll(first);else{buildHorns();updateCupo();CANDS.length&&curTab==='vota'&&!$('#cands .holding')&&renderVote()}
     loadData.sig=sig}).catch(()=>{if(!loaded){loaded=true;document.body.classList.remove('loading');buildHorns();updateCupo()}}).finally(()=>{loading=null});
   return loading}
 

@@ -63,7 +63,7 @@ Después de cambiar variables: *Implementaciones* → *Reintentar implementació
 
 - **Hornada**: galletas comprometidas vs. cupo, bandejas, ventas, sabores a hornear (con lista para tachar) y masas.
 - **Pedidos**: confirmar, marcar horneado, en camino, entregado o cancelar (cancelar libera cupo). Los marcados *Revisar* aparecen primero.
-- **Ajustes**: abrir o cerrar la tienda, cupo por hornada, votación, **días de hornada, hora de horno y corte de pedidos**, mostrar u ocultar sabores y cerrar fechas. Los días y horas se guardan en la hoja «Configuración» (filas *Días de hornada*, *Hora de horneado* y *Hora de corte*).
+- **Ajustes**: abrir o cerrar la tienda, cupo por hornada, votación, **días de hornada, hora de horno y «Pedidos el mismo día»**, mostrar u ocultar sabores y cerrar fechas. Regla de pedidos: no hay hora límite; se pide **hasta el día anterior** a la hornada, o **hasta el mismo día** si «Pedidos el mismo día» está activo. Todo se guarda en la hoja «Configuración» (filas *Días de hornada*, *Hora de horneado* y *Pedidos el mismo día*; esta última se crea sola la primera vez). La fila antigua *Hora de corte* ya no se usa.
 
 Precios, sabores nuevos y textos se siguen editando en la hoja.
 

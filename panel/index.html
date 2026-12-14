@@ -371,7 +371,7 @@ function renderHoy(){const v=$('#v-hoy'),cfg=D.config,list=liveOf(cur),n=list.re
   const isToday=cur===todayKey();
   v.innerHTML=`<div class="hero">
       <div class="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fgc" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg><div><b class="num">${n}</b><span>de ${cupo} galletas</span></div></div>
-      <div class="hero-t"><h2>${isToday?'Hoy, ':''}${dayLong(cur)}</h2><p>Corte ${hourTxt(cfg.horaCorte)} · Horno ${hourTxt(cfg.horaHorneado)}</p>
+      <div class="hero-t"><h2>${isToday?'Hoy, ':''}${dayLong(cur)}</h2><p>${cfg.mismoDia?'Pedidos hasta el mismo día':'Pedidos hasta el día anterior'} · Horno ${hourTxt(cfg.horaHorneado)}</p>
         <div class="chips"><span class="hchip y">${bandejas} ${bandejas===1?'bandeja':'bandejas'}</span><span class="hchip">${Math.max(0,cupo-n)} cupos libres</span>${cfg.abierta?'':'<span class="hchip">Tienda cerrada</span>'}</div></div>
     </div>
     <div class="kpis">
@@ -420,12 +420,12 @@ function renderAju(){const v=$('#v-aju'),cfg=D.config,vt=D.votacion||[],tv=Math.
       <div class="row"><div class="row-t"><b>Cupo por hornada</b><span>Galletas máximas por día de horno</span></div><div class="stepper"><button class="press" data-cupo="-5" aria-label="Menos">−</button><b class="num" id="cupoV">${cfg.cupo}</b><button class="press" data-cupo="5" aria-label="Más">+</button></div></div>
       <label class="row"><div class="row-t"><b>Votación de sabores</b><span>${cfg.votacion&&cfg.votacion.activa?'Visible en la tienda':'Oculta'}</span></div><input type="checkbox" class="sw" data-cfg="Votación activa" ${cfg.votacion&&cfg.votacion.activa?'checked':''}></label>
     </div>
-    <span class="sec">Días y horas de hornada</span>
+    <span class="sec">Días y hora de hornada</span>
     <div class="card">
-      <div class="row-t"><b>Días que horneas</b><span>Los clientes solo pueden pedir para estos días</span></div>
+      <div class="row-t"><b>Días que horneas</b><span>Los clientes piden para estos días</span></div>
       <div class="diasgrid" role="group" aria-label="Días de hornada">${[1,2,3,4,5,6,0].map(i=>`<label class="diachk"><input type="checkbox" data-dia="${i}" ${dias.includes(i)?'checked':''} aria-label="${DIAS_N[i]}"><span>${DIAS_N[i].slice(0,3)}</span></label>`).join('')}</div>
       <div class="row"><div class="row-t"><b>Hora de horno</b><span>A esta hora salen las galletas</span></div><select class="hsel" id="selHorno" aria-label="Hora de horno">${hOpts(cfg.horaHorneado)}</select></div>
-      <div class="row"><div class="row-t"><b>Corte de pedidos</b><span>Hasta esta hora se reciben pedidos ese día</span></div><select class="hsel" id="selCorte" aria-label="Corte de pedidos">${hOpts(cfg.horaCorte)}</select></div>
+      <label class="row"><div class="row-t"><b>Pedidos el mismo día</b><span>${cfg.mismoDia?'Se puede pedir hasta el mismo día de la hornada':'Se pide hasta el día anterior a la hornada'}</span></div><input type="checkbox" class="sw" data-cfg="Pedidos el mismo día" ${cfg.mismoDia?'checked':''}></label>
     </div>
     <span class="sec">Sabores en la tienda</span>
     <div class="card">${(D.productos||[]).map(p=>`<label class="prod${p.visible?'':' off'}">${cookie(asCookie(p),5)}<div class="row-t"><b>${esc(p.nombre)}</b><span>${p.visible?'Visible':'Oculto'}${p.rellena?' · rellena':''}</span></div><input type="checkbox" class="sw" data-prod="${esc(p.id)}" ${p.visible?'checked':''}></label>`).join('')}</div>
@@ -445,13 +445,12 @@ $('#v-aju').addEventListener('change',async e=>{const t=e.target;
     if(!sel.length){t.checked=true;toast('Deja al menos un día de hornada',true);return}
     buzz(6);D.config.dias=sel;clearTimeout(diasT);
     diasT=setTimeout(async()=>{try{await api({tipo:'admin_config',clave:'Días de hornada',valor:sel});toast('Hornadas: '+[1,2,3,4,5,6,0].filter(i=>sel.includes(i)).map(i=>DIAS_N[i].toLowerCase()).join(', '));load(true)}catch(err){if(err.message!=='401')toast(err.message,true);load(true)}},700);return}
-  if(t.id==='selHorno'||t.id==='selCorte'){
-    const h=+t.value,esH=t.id==='selHorno',clave=esH?'Hora de horneado':'Hora de corte';buzz(6);
-    try{await api({tipo:'admin_config',clave,valor:h});if(esH)D.config.horaHorneado=h;else D.config.horaCorte=h;
-      const c2=D.config;toast(c2.horaCorte>c2.horaHorneado?'Ojo: el corte quedó después de la hora de horno':(esH?`El horno sale a las ${hourTxt(h)}`:`Pedidos hasta las ${hourTxt(h)}`),c2.horaCorte>c2.horaHorneado);render()}
+  if(t.id==='selHorno'){
+    const h=+t.value;buzz(6);
+    try{await api({tipo:'admin_config',clave:'Hora de horneado',valor:h});D.config.horaHorneado=h;toast(`El horno sale a las ${hourTxt(h)}`);render()}
     catch(err){if(err.message!=='401')toast(err.message,true);load(true)}return}
   if(t.dataset.cfg){const k=t.dataset.cfg,val=t.checked;buzz(8);
-    try{await api({tipo:'admin_config',clave:k,valor:val});if(k==='Tienda abierta')D.config.abierta=val;else D.config.votacion.activa=val;render();toast(k==='Tienda abierta'?(val?'Tienda abierta: ya reciben pedidos':'Tienda cerrada: no se reciben pedidos'):(val?'Votación visible':'Votación oculta'))}
+    try{await api({tipo:'admin_config',clave:k,valor:val});if(k==='Tienda abierta')D.config.abierta=val;else if(k==='Pedidos el mismo día')D.config.mismoDia=val;else D.config.votacion.activa=val;render();toast(k==='Tienda abierta'?(val?'Tienda abierta: ya reciben pedidos':'Tienda cerrada: no se reciben pedidos'):k==='Pedidos el mismo día'?(val?'Ahora se puede pedir el mismo día de la hornada':'Ahora se pide hasta el día anterior'):(val?'Votación visible':'Votación oculta'))}
     catch(err){t.checked=!val;if(err.message!=='401')toast(err.message,true)}}
   if(t.dataset.prod){const id=t.dataset.prod,val=t.checked,p=D.productos.find(x=>x.id===id);buzz(8);p.visible=val;renderAju();
     try{await api({tipo:'admin_producto',id,visible:val});toast(`${p.nombre}: ${val?'visible':'oculto'} en la tienda`)}

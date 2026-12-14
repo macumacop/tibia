@@ -39,7 +39,7 @@ function leerConfig_() {
     abierta: c['tienda abierta'] === undefined ? true : si_(c['tienda abierta']),
     dias: dias.length ? dias : [1, 3, 5],
     horaHorneado: num_(c['hora de horneado'], 16),
-    horaCorte: num_(c['hora de corte'], 14),
+    mismoDia: c['pedidos el mismo dia'] === undefined ? false : si_(c['pedidos el mismo dia']),
     cupo: num_(c['cupo por hornada'], 30),
     bandeja: num_(c['galletas por bandeja'], 15),
     whatsapp: String(c['whatsapp del negocio'] || '').replace(/\D/g, ''),
@@ -184,14 +184,15 @@ function registrarPedido_(d) {
   }
   if (!galletas) return { ok: false, error: 'Pedido vacío' };
 
-  // Hornada: debe ser un día de horneado, no cerrado y antes del corte.
+  // Hornada: día de horneado, no cerrado y dentro del plazo: hasta el día anterior (o hasta el mismo día si «Pedidos el mismo día» está activo).
   const hornada = String(d.hornada || '');
   let estado = 'Por confirmar', nota = '';
   const m = hornada.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return { ok: false, error: 'Hornada no válida' };
   const fecha = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const corte = Utilities.parseDate(hornada + ' ' + String(cfg.horaCorte).padStart(2, '0') + ':00', tz_(), 'yyyy-MM-dd HH:mm');
-  if (cfg.dias.indexOf(fecha.getDay()) < 0 || fechasCerradas_().indexOf(hornada) >= 0 || new Date() > corte || !cfg.abierta) { estado = 'Revisar'; nota = 'fuera de horario o día cerrado'; }
+  const limite = Utilities.parseDate(hornada + ' 00:00', tz_(), 'yyyy-MM-dd HH:mm'); // 00:00 del día de la hornada = fin del día anterior
+  if (cfg.mismoDia) limite.setTime(limite.getTime() + 864e5);
+  if (cfg.dias.indexOf(fecha.getDay()) < 0 || fechasCerradas_().indexOf(hornada) >= 0 || new Date() >= limite || !cfg.abierta) { estado = 'Revisar'; nota = 'fuera de plazo o día cerrado'; }
   const ocupadas = ocupado_()[hornada] || 0;
   if (ocupadas + galletas > cfg.cupo) { estado = 'Revisar'; nota = 'supera el cupo (' + (ocupadas + galletas) + '/' + cfg.cupo + ')'; }
   if (d.sinVerificar) { estado = 'Revisar'; nota = (nota ? nota + '; ' : '') + 'no pasó la verificación anti-bots'; }
@@ -285,13 +286,15 @@ function adminProducto_(d) {
 
 function adminConfig_(d) {
   // Solo estos ajustes se pueden cambiar desde el panel (clave sin tildes → tipo).
+  // «crear»: si la fila no existe en la hoja, se agrega sola.
   const permitidos = {
-    'tienda abierta': 'sino', 'votacion activa': 'sino', 'cupo por hornada': 'num',
-    'dias de hornada': 'dias', 'hora de horneado': 'hora', 'hora de corte': 'hora'
+    'tienda abierta': { tipo: 'sino' }, 'votacion activa': { tipo: 'sino' }, 'cupo por hornada': { tipo: 'num' },
+    'dias de hornada': { tipo: 'dias' }, 'hora de horneado': { tipo: 'hora' },
+    'pedidos el mismo dia': { tipo: 'sino', crear: ['Pedidos el mismo día', 'Sí o No. Con No, se pide hasta el día anterior a la hornada. Con Sí, hasta el mismo día.'] }
   };
-  const clave = sinTildes_(d.clave), tipo = permitidos[clave];
-  if (!tipo) return { ok: false, error: 'Ajuste no permitido' };
-  const f = filaConfig_(clave); if (!f) return { ok: false, error: 'Ajuste no encontrado' };
+  const clave = sinTildes_(d.clave), def = permitidos[clave];
+  if (!def) return { ok: false, error: 'Ajuste no permitido' };
+  const tipo = def.tipo;
   let v = d.valor;
   if (tipo === 'sino') v = v ? 'Sí' : 'No';
   if (tipo === 'num') { v = Math.floor(num_(v, -1)); if (v < 0 || v > 1000) return { ok: false, error: 'Número no válido' }; }
@@ -301,6 +304,12 @@ function adminConfig_(d) {
     const sel = Array.isArray(d.valor) ? d.valor.map(Number).filter(n => n >= 0 && n <= 6 && n === Math.floor(n)) : [];
     if (!sel.length) return { ok: false, error: 'Elige al menos un día' };
     v = orden.filter(n => sel.indexOf(n) >= 0).map(n => nombres[n]).join(', ');
+  }
+  const f = filaConfig_(clave);
+  if (!f) {
+    if (!def.crear) return { ok: false, error: 'Ajuste no encontrado' };
+    sheet_('Configuración').appendRow([def.crear[0], v, def.crear[1]]);
+    return { ok: true };
   }
   sheet_('Configuración').getRange(f, 2).setValue(v);
   return { ok: true };
