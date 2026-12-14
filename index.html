@@ -76,18 +76,20 @@ p{margin:0}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
 
 /* horno */
-.oven{position:relative;overflow:hidden;background:var(--cocoa);color:var(--on-cocoa);border-radius:28px;padding:18px 16px 16px;display:grid;grid-template-columns:1fr 112px;gap:12px 10px;margin-top:6px}
+.oven{position:relative;overflow:hidden;background:var(--cocoa);color:var(--on-cocoa);border-radius:28px;padding:18px 16px 16px;display:grid;grid-template-columns:1fr clamp(92px,27vw,112px);gap:12px 10px;margin-top:6px}
 .oven::before{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(244,182,41,.28),transparent 65%);animation:breath 3.5s ease-in-out infinite}
 @keyframes breath{50%{opacity:.55;transform:scale(.92)}}
-.oven-t{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--butter);display:flex;align-items:center;gap:6px}
+.oven-t{position:relative;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
 .live{width:8px;height:8px;border-radius:50%;background:var(--butter);box-shadow:0 0 0 0 rgba(244,182,41,.7);animation:livep 1.6s infinite}
 @keyframes livep{70%{box-shadow:0 0 0 8px rgba(244,182,41,0)}100%{box-shadow:0 0 0 0 rgba(244,182,41,0)}}
-.oven h1{font-family:var(--f-display);font-weight:800;font-size:30px;line-height:1.02}
-.oven h1.swap{animation:swap .45s var(--spring)}
+.oven h1{font-family:var(--f-display);font-weight:800;font-size:clamp(25px,7.4vw,29px);line-height:1.04;overflow-wrap:break-word}
+.oven h1 .nw{white-space:nowrap}
+.swap{animation:swap .45s var(--spring)}
+.batch-h b.swap{animation:swapS .4s var(--spring)}
+@keyframes swapS{from{opacity:0;transform:translateY(6px)}}
 @keyframes swap{from{opacity:0;transform:translateY(10px) scale(.96)}}
-.oven .sub{font-size:13px;opacity:.85}
-.oven-art{position:relative;width:112px;height:104px;align-self:start}
+.oven .sub{font-size:13.5px;line-height:1.4;opacity:.9;text-wrap:pretty}
+.oven-art{position:relative;width:100%;height:auto;aspect-ratio:120/112;align-self:center}
 .oven-art.bump{animation:bump .5s var(--spring)}
 @keyframes bump{30%{transform:scale(1.08) rotate(-3deg)}60%{transform:scale(.97) rotate(2deg)}}
 .oven-art .heat path{fill:none;stroke:var(--on-cocoa);stroke-width:2.4;stroke-linecap:round;opacity:0;animation:steam 3s ease-in-out infinite}
@@ -98,11 +100,19 @@ p{margin:0}
 .oven-art .rise g{transform-box:fill-box;transform-origin:50% 100%;animation:rise 2.4s ease-in-out infinite}
 .oven-art .rise g:nth-child(2){animation-delay:.4s}.oven-art .rise g:nth-child(3){animation-delay:.8s}
 @keyframes rise{50%{transform:scale(1.12,1.18)}}
-.clockw{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:7px}
+.hero-cta{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px 0 20px;border-radius:18px;background:var(--butter);color:var(--on-butter);font-weight:800;font-size:16px;text-align:left;box-shadow:0 10px 20px -10px rgba(0,0,0,.6);animation:ready 1.1s 1.4s 2}
+.hero-cta small{margin-left:auto;font-size:12.5px;font-weight:700;opacity:.78}
+.hero-cta svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
+@media (hover:hover){.hero-cta:hover svg{transform:translateY(3px)}}
+.batch{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:11px;margin-top:2px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.batch-h{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.35}
+.batch-h .live{margin-top:5px;flex:none}
+.batch-h b{display:inline-block;font-weight:800}
+.clockw{position:relative;display:flex;flex-direction:column;gap:7px}
 .clockw small{font-size:12px;opacity:.82}
-.lastday{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 14px;font-size:13px}
-.lastday b{font-size:17px;font-weight:800;text-transform:capitalize;text-align:right}
-.cupo{grid-column:1/-1;position:relative;display:flex;flex-direction:column;gap:6px}
+.lastday{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 13px;font-size:12.5px}
+.lastday b{font-size:15px;font-weight:800;text-transform:capitalize;text-align:right}
+.cupo{position:relative;display:flex;flex-direction:column;gap:6px}
 .cupo-t{display:flex;justify-content:space-between;font-size:12.5px}
 .cupo-t b{color:var(--butter);font-size:14px;display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
 .track{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
@@ -110,7 +120,7 @@ p{margin:0}
 .track .taken{background:rgba(255,242,223,.32)}
 .track .mine{background:linear-gradient(90deg,var(--butter),#FFD978,var(--butter));background-size:200% 100%;animation:shim 1.6s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
-.horns{grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.07);border-radius:16px;padding:4px}
+.horns{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.07);border-radius:16px;padding:4px}
 .pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:12px;background:var(--butter);transition:transform .45s var(--spring),width .45s var(--spring)}
 .horn{position:relative;z-index:1;padding:8px 4px;border-radius:12px;color:var(--on-cocoa);transition:color .25s}
 .horn b{display:block;font-size:14px}
@@ -125,7 +135,7 @@ p{margin:0}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .sec-h h2{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.1}
 .sec-h span{font-size:12px;color:var(--muted)}
-.stack{display:flex;flex-direction:column;gap:12px}
+.stack{display:flex;flex-direction:column;gap:12px;scroll-margin-top:10px}
 
 /* tamaños */
 .sizes{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunk);border-radius:18px;padding:4px;margin-top:8px}
@@ -465,7 +475,7 @@ p{margin:0}
 .legal.need{animation:shake .45s;color:var(--bad)}
 .tsbox{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.closed-note{grid-column:1/-1;position:relative;background:var(--butter);color:var(--on-butter);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
+.closed-note{position:relative;background:var(--butter);color:var(--on-butter);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
 .loading .cupo-t b,.loading .horn span{opacity:.35}
 body.novote .actionbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 body.novote .app{padding-bottom:120px}
@@ -502,9 +512,8 @@ body.novote .app{padding-bottom:120px}
     <section class="view" id="v-pedir" role="tabpanel">
       <div class="oven">
         <div class="oven-t">
-          <span class="eyebrow"><i class="live"></i>Próxima hornada</span>
-          <h1 id="heroDay">Lunes 12 de octubre</h1>
-          <p class="sub">Horneamos solo lo que se pide. Se hornea el mismo día y te llega tibia.</p>
+          <h1>Galletas <span class="nw">tibias,</span> <span class="nw">a tu puerta</span></h1>
+          <p class="sub">Armas tu caja, las horneamos recién y te las llevamos gratis.</p>
         </div>
         <svg class="oven-art" id="ovenArt" viewBox="0 0 120 112" aria-hidden="true">
           <defs><radialGradient id="ovGlow" cx="50%" cy="65%" r="75%"><stop offset="0" stop-color="#FFD66E"/><stop offset=".55" stop-color="#F0872A"/><stop offset="1" stop-color="#7E2E0D"/></radialGradient></defs>
@@ -524,20 +533,25 @@ body.novote .app{padding-bottom:120px}
           <line x1="24" y1="89" x2="96" y2="89" stroke="#3A1E0E" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M25 61h13l-9 18h-8z" fill="#fff" opacity=".14"/>
         </svg>
-        <div class="clockw">
-          <div class="lastday" id="lastDay"><span id="ldA">Puedes pedir hasta</span><b id="ldB">…</b></div>
+        <button class="hero-cta press" id="heroCta" type="button"><span>Armar mi caja</span><small id="heroFrom">desde $5.000</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+        <div class="batch">
+          <p class="batch-h"><i class="live"></i><span>Próxima hornada: <b id="heroDay">…</b></span></p>
+          <div class="clockw">
+            <div class="lastday" id="lastDay"><span id="ldA">Puedes pedir hasta</span><b id="ldB">…</b></div>
+          </div>
+          <div class="closed-note" id="closedNote" hidden></div>
+          <div class="cupo">
+            <div class="cupo-t"><span>Quedan en esta hornada</span><span class="num"><b id="cupoLeft">0</b> de <span id="cupoCap">96</span> galletas</span></div>
+            <div class="track" aria-hidden="true"><i class="taken" id="trTaken"></i><i class="mine" id="trMine"></i></div>
+          </div>
+          <div class="horns" id="horns" role="group" aria-label="Elige la hornada"><span class="pill"></span></div>
+      
         </div>
-        <div class="closed-note" id="closedNote" hidden></div>
-        <div class="cupo">
-          <div class="cupo-t"><span>Disponibles en esta hornada</span><span class="num"><b id="cupoLeft">0</b> de <span id="cupoCap">96</span> galletas</span></div>
-          <div class="track" aria-hidden="true"><i class="taken" id="trTaken"></i><i class="mine" id="trMine"></i></div>
-        </div>
-        <div class="horns" id="horns" role="group" aria-label="Elige la hornada"><span class="pill"></span></div>
       </div>
 
       <div class="how">
         <span><i>1</i>Pide hasta<span id="cutB">un día antes</span></span>
-        <span><i>2</i>Horneamos<span>tu pedido</span></span>
+        <span><i>2</i>Horneamos<span>solo para ti</span></span>
         <span><i>3</i>Domicilio<br>gratis</span>
       </div>
 
@@ -813,10 +827,11 @@ function buildHorns(){const w=$('#horns');$$('.horn',w).forEach(b=>b.remove());
   w.insertAdjacentHTML('beforeend',horns.map((h,i)=>`<button class="horn" aria-pressed="${i===hornIdx}" data-h="${i}"><b>${isToday(h)?'Hoy':wkShort(h)} ${h.day.getDate()}</b><span class="num">${loaded?Math.max(0,CFG.cupo-taken(i))+' libres':'…'}</span></button>`).join(''));
   w.style.gridTemplateColumns=`repeat(${Math.max(1,horns.length)},1fr)`;w.hidden=!horns.length;
   requestAnimationFrame(()=>placePill(w,$(`.horn[data-h="${hornIdx}"]`),false))}
-function setHeroDay(anim){const h1=$('#heroDay');if(!horns.length){h1.textContent='Sin hornadas programadas';return}
-  h1.textContent=(isToday(horns[hornIdx])?'Hoy, ':'')+longDay(horns[hornIdx]);if(anim)restart(h1,'swap')}
+function setHeroDay(anim){const el=$('#heroDay');if(!horns.length){el.textContent='por confirmar';return}
+  el.textContent=(isToday(horns[hornIdx])?'hoy, ':'')+longDay(horns[hornIdx]).toLowerCase();if(anim)restart(el,'swap')}
 function setHorn(i){hornIdx=i;$$('#horns .horn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===i));placePill($('#horns'),$(`.horn[data-h="${i}"]`));
   setHeroDay(true);restart($('#ovenArt'),'bump');buzz(8);updateCupo();tick()}
+$('#heroCta').addEventListener('click',()=>{buzz(8);$('.stack').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})});
 $('#horns').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b&&+b.dataset.h!==hornIdx)setHorn(+b.dataset.h)});
 function updateCupo(){const t=taken(hornIdx),mine=cartCount()+slots.length,cap=CFG.cupo;
   $('#cupoCap').textContent=cap;
@@ -832,7 +847,8 @@ function tick(){const now=new Date();
   $('#ldB').textContent=dd<=0?'hoy':dd===1?'mañana':`${L.toLocaleDateString('es-CO',{weekday:'long'})} ${L.getDate()}`}
 function applyTexts(){$('#cutB').textContent=CFG.mismoDia?'el mismo día':'un día antes';
   $('#flavCount').textContent=`${FLAVORS.length} ${FLAVORS.length===1?'sabor':'sabores'} · toca para agregar`;
-  const cn=$('#closedNote');cn.hidden=shopOpen();cn.textContent=!CFG.abierta?'Por ahora no estamos recibiendo pedidos. Vuelve pronto: anunciamos la próxima hornada por WhatsApp.':'No hay hornadas programadas en las próximas semanas. Escríbenos por WhatsApp.';
+  $('#heroFrom').textContent='desde '+fmt(Math.min(CFG.precioUnidad,CFG.caja4,CFG.caja6));
+  const cn=$('#closedNote');cn.hidden=shopOpen();cn.textContent=!CFG.abierta?'Estamos descansando el horno. Vuelve pronto: te avisamos la próxima hornada por WhatsApp.':'Todavía no tenemos hornada programada. Escríbenos por WhatsApp y te avisamos.';
   $('.clockw').hidden=!shopOpen();
   if(!slotT||!CFG.franjas.includes(slotT))slotT=CFG.franjas[0]||''}
 
@@ -865,9 +881,9 @@ function closeBox(){if(!isFull()||incoming.size||lidOpen)return;const box=$('#bo
 $('#lid').addEventListener('click',()=>{lidOpen=true;$('#box').classList.remove('closed');buzz(8)});
 
 function addCookie(id,fromEl,quiet){
-  if(!shopOpen()){if(!quiet)toast(CFG.abierta?'No hay hornadas disponibles por ahora.':'Por ahora no estamos recibiendo pedidos.');return false}
+  if(!shopOpen()){if(!quiet)toast(CFG.abierta?'Todavía no hay hornada programada. Vuelve pronto.':'Estamos descansando el horno. Vuelve pronto.');return false}
   if(slots.length>=maxN()){if(!quiet){restart($('#box'),'shake');buzz([30,40,30]);toast(size==='sueltas'?'Máximo 12 galletas por unidad. Con las cajas ahorras más.':'¡Caja completa! Agrégala a tu pedido o elige una más grande.')}return false}
-  if(loaded&&free()<=0){if(!quiet)toast('Esta hornada ya está completa. Elige otra fecha arriba.');return false}
+  if(loaded&&free()<=0){if(!quiet)toast('Esta hornada ya se llenó. Elige otro día arriba.');return false}
   const idx=slots.length;slots.push(id);incoming.add(idx);lidOpen=false;
   if(!store.get('tibia-hint',false)){store.set('tibia-hint',true);$$('.taphint').forEach(e=>e.remove())}
   renderBox();refresh();buzz(8);
@@ -887,7 +903,7 @@ $('#clearBox').addEventListener('click',()=>{if(!slots.length||incoming.size)ret
 $('#dice').addEventListener('click',()=>{const btn=$('#dice');
   if(isFull()){restart($('#box'),'shake');toast('¡Caja completa! Agrégala a tu pedido.');return}
   const want=size==='sueltas'?Math.min(3,12-slots.length):maxN()-slots.length,n=Math.min(want,loaded?free():want);
-  if(n<=0){toast('Esta hornada ya está completa. Elige otra fecha arriba.');return}
+  if(n<=0){toast('Esta hornada ya se llenó. Elige otro día arriba.');return}
   if(!shopOpen()){addCookie('',null);return}
   btn.classList.toggle('roll');buzz([8,30,8,30,8]);
   const pool=FLAVORS.flatMap((f,i)=>Array(i===0?3:1).fill(f.id));
@@ -992,13 +1008,13 @@ function updateSum(){const{sub,total}=totals();
   $('#sendWa').href=`https://wa.me/${CFG.whatsapp}?text=`+encodeURIComponent(waText())}
 let errEl=null;
 function validate(){errEl=null;if(!cart.length)return'Todavía no tienes galletas en tu pedido.';
-  if(!shopOpen())return CFG.abierta?'No hay hornadas disponibles por ahora.':'Por ahora no estamos recibiendo pedidos.';
-  if(new Date()>=horns[hornIdx].cut)return'Ya no se reciben pedidos para esta hornada. Elige otra fecha.';
+  if(!shopOpen())return CFG.abierta?'Todavía no hay hornada programada. Vuelve pronto.':'Estamos descansando el horno. Vuelve pronto.';
+  if(new Date()>=horns[hornIdx].cut)return'Esta hornada ya cerró pedidos. Elige otro día.';
   if(!$('#fAddr').value.trim()){errEl=$('#fAddr');return'Escribe tu dirección para la entrega.'}
   if(!pay){errEl=$('#pays');return when==='now'?'Elige el medio de pago: toca Nequi o Llave Bre-B.':'Elige el medio de pago: toca Nequi, Llave Bre-B o Efectivo.'}
   if(!$('#fName').value.trim()){errEl=$('#fName');return'Escribe el nombre de quien recibe el pedido.'}
   if(!$('#fLegal').checked){errEl=$('#legalL');return'Para enviar tu pedido, acepta el tratamiento de tus datos.'}
-  if(loaded&&cartCount()>CFG.cupo-taken(hornIdx))return`En esta hornada quedan ${Math.max(0,CFG.cupo-taken(hornIdx))} galletas. Ajusta tu pedido o elige otra fecha.`;return''}
+  if(loaded&&cartCount()>CFG.cupo-taken(hornIdx))return`En esta hornada quedan ${Math.max(0,CFG.cupo-taken(hornIdx))} galletas. Ajusta tu pedido o elige otro día.`;return''}
 
 /* Registra el pedido en la hoja sin frenar la apertura de WhatsApp. */
 function postApi(body){if(!API_URL)return Promise.resolve(null);
