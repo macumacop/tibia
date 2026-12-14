@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Panel Tibia</title>
+<title>Panel Kuki</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3A2216">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Panel Tibia">
+<meta name="apple-mobile-web-app-title" content="Panel Kuki">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -177,6 +177,13 @@ h1,h2{text-wrap:balance}
 /* ajustes */
 .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .row-t{min-width:0}
+.diasgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.diachk{position:relative;display:block;cursor:pointer}
+.diachk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.diachk span{display:grid;place-items:center;height:42px;border-radius:12px;font-size:12.5px;font-weight:800;background:var(--sunk);color:var(--muted);border:1.5px solid var(--line);transition:transform .25s var(--spring),background .2s,color .2s}
+.diachk input:checked+span{background:var(--cocoa);color:var(--on-cocoa);border-color:var(--cocoa)}
+.diachk input:focus-visible+span{outline:3px solid var(--butter);outline-offset:2px}
+.hsel{background:var(--sunk);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);min-width:116px}
 .row-t b{display:block;font-size:14.5px}
 .row-t span{font-size:12.5px;color:var(--muted)}
 .sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;flex:none;margin:0}
@@ -224,8 +231,8 @@ h1,h2{text-wrap:balance}
 </defs></svg>
 
 <section class="login" id="login" hidden>
-  <span class="logo" id="loginLogo"></span>
-  <h1>Tibia</h1>
+  <span class="logo" id="loginLogo"><img src="/kuki-simbolo.png" alt="" style="width:100%;height:100%;display:block"></span>
+  <h1>Kuki</h1>
   <p>Panel del negocio · escribe tu PIN</p>
   <div class="dots" id="dots"></div>
   <div class="lerr" id="lerr" role="alert"></div>
@@ -235,8 +242,8 @@ h1,h2{text-wrap:balance}
 <div class="app" id="app" hidden>
   <header class="top">
     <div class="bar">
-      <span class="logo" id="barLogo"></span>
-      <b>Tibia<small id="sync">Cargando…</small></b>
+      <span class="logo" id="barLogo"><img src="/kuki-simbolo.png" alt="" style="width:100%;height:100%;display:block"></span>
+      <b>Kuki<small id="sync">Cargando…</small></b>
       <button class="ibtn press" id="refresh" aria-label="Actualizar"><svg><use href="#i-ref"/></svg></button>
     </div>
     <div class="horns" id="horns" role="group" aria-label="Hornada"></div>
@@ -314,8 +321,7 @@ async function api(body){
 
 /* ---------- login con PIN ---------- */
 let pin='';
-function showLogin(msg){$('#app').hidden=true;$('#tabbar').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||'';pin='';drawDots();
-  $('#loginLogo').innerHTML=cookie(LOGO,3,1)}
+function showLogin(msg){$('#app').hidden=true;$('#tabbar').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||'';pin='';drawDots()}
 function drawDots(){$('#dots').innerHTML=Array.from({length:Math.max(4,pin.length)},(_,i)=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}
 $('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','borrar','0','entrar'].map(k=>`<button class="key${k.length>1?' ghost':''}" data-k="${k}">${k==='borrar'?'Borrar':k==='entrar'?'Entrar':k}</button>`).join('');
 $('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;buzz(6);
@@ -342,7 +348,7 @@ async function load(silent){if(busy)return;busy=true;$('#refresh').classList.add
     render();$('#sync').textContent='Actualizado '+new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
   catch(e){if(e.message!=='401'&&!silent)toast(e.message,true);$('#sync').textContent='Sin conexión · reintentando'}
   finally{busy=false;$('#refresh').classList.remove('spin')}}
-function startApp(){if(!D)$('#v-hoy').innerHTML='<p class="empty">Cargando la hornada…</p>';$('#login').hidden=true;$('#app').hidden=false;$('#tabbar').hidden=false;$('#barLogo').innerHTML=cookie(LOGO,7);
+function startApp(){if(!D)$('#v-hoy').innerHTML='<p class="empty">Cargando la hornada…</p>';$('#login').hidden=true;$('#app').hidden=false;$('#tabbar').hidden=false;
   go(tab,true);load();clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')load(true)},45000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&token&&!$('#app').hidden)load(true)});
 $('#refresh').addEventListener('click',()=>{buzz(8);load()});
@@ -404,12 +410,22 @@ async function setEstado(codigo,estado){const p=D.pedidos.find(x=>x.codigo===cod
   try{await api({tipo:'admin_estado',codigo,estado});toast(estado==='Cancelado'?'Pedido cancelado · cupo liberado':`${codigo} → ${estado}`)}
   catch(err){p.estado=prev;render();if(err.message!=='401')toast(err.message,true)}}
 
+const DIAS_N=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 function renderAju(){const v=$('#v-aju'),cfg=D.config,vt=D.votacion||[],tv=Math.max(1,vt.reduce((a,c)=>a+c.votos,0));
+  const dias=cfg.dias||[];
+  const hOpts=cur=>[...new Set([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,Number(cur)])].sort((a,b)=>a-b).map(x=>`<option value="${x}"${x===Number(cur)?' selected':''}>${hourTxt(x)}</option>`).join('');
   v.innerHTML=`<span class="sec">Tienda</span>
     <div class="card">
       <label class="row"><div class="row-t"><b>Recibir pedidos</b><span>${cfg.abierta?'La tienda está abierta':'La tienda muestra que no se reciben pedidos'}</span></div><input type="checkbox" class="sw" data-cfg="Tienda abierta" ${cfg.abierta?'checked':''}></label>
       <div class="row"><div class="row-t"><b>Cupo por hornada</b><span>Galletas máximas por día de horno</span></div><div class="stepper"><button class="press" data-cupo="-5" aria-label="Menos">−</button><b class="num" id="cupoV">${cfg.cupo}</b><button class="press" data-cupo="5" aria-label="Más">+</button></div></div>
       <label class="row"><div class="row-t"><b>Votación de sabores</b><span>${cfg.votacion&&cfg.votacion.activa?'Visible en la tienda':'Oculta'}</span></div><input type="checkbox" class="sw" data-cfg="Votación activa" ${cfg.votacion&&cfg.votacion.activa?'checked':''}></label>
+    </div>
+    <span class="sec">Días y horas de hornada</span>
+    <div class="card">
+      <div class="row-t"><b>Días que horneas</b><span>Los clientes solo pueden pedir para estos días</span></div>
+      <div class="diasgrid" role="group" aria-label="Días de hornada">${[1,2,3,4,5,6,0].map(i=>`<label class="diachk"><input type="checkbox" data-dia="${i}" ${dias.includes(i)?'checked':''} aria-label="${DIAS_N[i]}"><span>${DIAS_N[i].slice(0,3)}</span></label>`).join('')}</div>
+      <div class="row"><div class="row-t"><b>Hora de horno</b><span>A esta hora salen las galletas</span></div><select class="hsel" id="selHorno" aria-label="Hora de horno">${hOpts(cfg.horaHorneado)}</select></div>
+      <div class="row"><div class="row-t"><b>Corte de pedidos</b><span>Hasta esta hora se reciben pedidos ese día</span></div><select class="hsel" id="selCorte" aria-label="Corte de pedidos">${hOpts(cfg.horaCorte)}</select></div>
     </div>
     <span class="sec">Sabores en la tienda</span>
     <div class="card">${(D.productos||[]).map(p=>`<label class="prod${p.visible?'':' off'}">${cookie(asCookie(p),5)}<div class="row-t"><b>${esc(p.nombre)}</b><span>${p.visible?'Visible':'Oculto'}${p.rellena?' · rellena':''}</span></div><input type="checkbox" class="sw" data-prod="${esc(p.id)}" ${p.visible?'checked':''}></label>`).join('')}</div>
@@ -422,7 +438,18 @@ function renderAju(){const v=$('#v-aju'),cfg=D.config,vt=D.votacion||[],tv=Math.
     <p class="note">Precios, nuevos sabores y textos se editan en la hoja.</p>
     <button class="btn soft press" id="logout">Cerrar sesión</button>`}
 let cupoT;
+let diasT;
 $('#v-aju').addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.dia!==undefined){
+    const sel=$$('[data-dia]:checked',$('#v-aju')).map(x=>+x.dataset.dia);
+    if(!sel.length){t.checked=true;toast('Deja al menos un día de hornada',true);return}
+    buzz(6);D.config.dias=sel;clearTimeout(diasT);
+    diasT=setTimeout(async()=>{try{await api({tipo:'admin_config',clave:'Días de hornada',valor:sel});toast('Hornadas: '+[1,2,3,4,5,6,0].filter(i=>sel.includes(i)).map(i=>DIAS_N[i].toLowerCase()).join(', '));load(true)}catch(err){if(err.message!=='401')toast(err.message,true);load(true)}},700);return}
+  if(t.id==='selHorno'||t.id==='selCorte'){
+    const h=+t.value,esH=t.id==='selHorno',clave=esH?'Hora de horneado':'Hora de corte';buzz(6);
+    try{await api({tipo:'admin_config',clave,valor:h});if(esH)D.config.horaHorneado=h;else D.config.horaCorte=h;
+      const c2=D.config;toast(c2.horaCorte>c2.horaHorneado?'Ojo: el corte quedó después de la hora de horno':(esH?`El horno sale a las ${hourTxt(h)}`:`Pedidos hasta las ${hourTxt(h)}`),c2.horaCorte>c2.horaHorneado);render()}
+    catch(err){if(err.message!=='401')toast(err.message,true);load(true)}return}
   if(t.dataset.cfg){const k=t.dataset.cfg,val=t.checked;buzz(8);
     try{await api({tipo:'admin_config',clave:k,valor:val});if(k==='Tienda abierta')D.config.abierta=val;else D.config.votacion.activa=val;render();toast(k==='Tienda abierta'?(val?'Tienda abierta: ya reciben pedidos':'Tienda cerrada: no se reciben pedidos'):(val?'Votación visible':'Votación oculta'))}
     catch(err){t.checked=!val;if(err.message!=='401')toast(err.message,true)}}

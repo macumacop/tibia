@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tibia Galletería</title>
+<title>Kuki Galletería</title>
 <meta name="description" content="Galletas con chips de chocolate horneadas por encargo en La Samaria, Ibagué. Arma tu caja, elige tus sabores y pide por WhatsApp. Domicilio gratis.">
 <meta name="theme-color" content="#FFF7EC">
-<meta property="og:title" content="Tibia · Galletas por encargo">
+<meta property="og:title" content="Kuki · Galletas por encargo">
 <meta property="og:description" content="Horneamos solo lo que se pide: lunes, miércoles y viernes. Arma tu caja y pide por WhatsApp.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23B6804A'/%3E%3Ccircle cx='49' cy='48' r='39' fill='%23D9A262'/%3E%3Ccircle cx='35' cy='38' r='6' fill='%233B2216'/%3E%3Ccircle cx='62' cy='34' r='5' fill='%233B2216'/%3E%3Ccircle cx='55' cy='60' r='6' fill='%233B2216'/%3E%3Ccircle cx='32' cy='62' r='4' fill='%233B2216'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gluten:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap">
@@ -27,13 +28,13 @@
   --spring:cubic-bezier(.3,1.35,.5,1);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1A110C; --surface:#251912; --sunk:#30221A; --ink:#F7EADA; --muted:#BBA28D; --line:#3D2C21;
+  --bg:#1A110C; --surface:#251912; --sunk:#30221A; --ink:#F7EADA; --wm:#F7EADA; --muted:#BBA28D; --line:#3D2C21;
   --butter:#F6C247; --on-butter:#22150E; --cocoa:#2E1B10; --on-cocoa:#FFF2DF; --cocoa-2:#5E3B24;
   --kraft:#B8946A; --kraft-d:#8F6E4A; --kraft-in:#A5825A; --kraft-ink:#1E120B;
   --ok:#6FD39A; --ok-bg:#16301F; --warn:#F2B259; --warn-bg:#3A2810; --info:#9DB6F2; --info-bg:#1C2640; --bad:#FF8A80;
   --wa:#25C062; --on-wa:#06240F; --glass:rgba(26,17,12,.86); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#1A110C; --surface:#251912; --sunk:#30221A; --ink:#F7EADA; --muted:#BBA28D; --line:#3D2C21;
+  --bg:#1A110C; --surface:#251912; --sunk:#30221A; --ink:#F7EADA; --wm:#F7EADA; --muted:#BBA28D; --line:#3D2C21;
   --butter:#F6C247; --on-butter:#22150E; --cocoa:#2E1B10; --on-cocoa:#FFF2DF; --cocoa-2:#5E3B24;
   --kraft:#B8946A; --kraft-d:#8F6E4A; --kraft-in:#A5825A; --kraft-ink:#1E120B;
   --ok:#6FD39A; --ok-bg:#16301F; --warn:#F2B259; --warn-bg:#3A2810; --info:#9DB6F2; --info-bg:#1C2640; --bad:#FF8A80;
@@ -62,9 +63,9 @@ p{margin:0}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;gap:10px;margin-inline:-16px;padding:10px 16px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .logo{width:44px;height:44px;flex:none;transition:transform .3s var(--spring)}
 .logo:active{transform:scale(.88) rotate(-12deg)}
-.logo svg{width:100%;height:100%}
+.logo img{width:100%;height:100%;display:block;pointer-events:none}
 .brand{flex:1;min-width:0}
-.brand b{display:block;font-family:var(--f-display);font-weight:800;font-size:27px;line-height:1}
+.wm{display:block;height:24px;aspect-ratio:1372/428;margin-bottom:3px;background:var(--wm,#4A2618);-webkit-mask:url(/kuki-wordmark.png) left center/contain no-repeat;mask:url(/kuki-wordmark.png) left center/contain no-repeat}
 .brand span{font-size:12px;color:var(--muted)}
 .cartbtn{position:relative;width:46px;height:46px;border-radius:15px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
 .cartbtn svg{width:22px;height:22px}
@@ -495,8 +496,8 @@ body.novote .app{padding-bottom:120px}
 
 <div class="app">
   <header class="top">
-    <button class="logo" id="logo" aria-label="Tibia. Toca la galleta"></button>
-    <div class="brand"><b>Tibia</b><span>Galletas por encargo · La Samaria</span></div>
+    <button class="logo" id="logo" aria-label="Kuki. Toca la galleta"><img src="/kuki-simbolo.png" alt="" width="44" height="44"></button>
+    <div class="brand"><i class="wm" role="img" aria-label="Kuki"></i><span>Galletas por encargo · La Samaria</span></div>
     <button class="cartbtn press" id="cartBtn" aria-label="Ver mi pedido"><svg><use href="#i-box"/></svg><span class="badge num" id="cartBadge" hidden>0</span></button>
   </header>
 
@@ -562,7 +563,7 @@ body.novote .app{padding-bottom:120px}
             <div class="slots" id="slots"></div>
             <button class="lid" id="lid" aria-label="Abrir la caja para cambiar sabores">
               <i class="rib-v"></i><i class="rib-h"></i>
-              <span class="seal"><b>Tibia</b><span id="sealTxt">6 galletas<br>¡lista!</span></span>
+              <span class="seal"><b>Kuki</b><span id="sealTxt">6 galletas<br>¡lista!</span></span>
               <span class="lid-btn">Cambiar sabores</span>
             </button>
           </div>
@@ -655,17 +656,17 @@ body.novote .app{padding-bottom:120px}
       <div class="done">
         <span class="big" id="doneCookie"></span>
         <h3>¡Tu pedido está listo para enviar!</h3>
-        <p>Envía el mensaje en WhatsApp. Tu pedido queda confirmado cuando Tibia te responda.</p>
+        <p>Envía el mensaje en WhatsApp. Tu pedido queda confirmado cuando Kuki te responda.</p>
         <div class="tl" id="tl"></div>
         <a class="btn wa2 press" id="waAgain" href="https://wa.me/" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>¿No se abrió WhatsApp? Ábrelo de nuevo</a>
-        <div class="chat"><div class="chat-h">Tu mensaje para Tibia</div><div class="bubble" id="bubble"></div></div>
+        <div class="chat"><div class="chat-h">Tu mensaje para Kuki</div><div class="bubble" id="bubble"></div></div>
         <div class="row2"><button class="btn ghost press" id="copyOrder">Copiar pedido</button><button class="btn dark press" id="keepShop">Seguir comprando</button></div>
       </div>
     </div>
     <div class="sh-foot" id="shFoot">
       <a class="wa press" id="sendWa" href="https://wa.me/" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg><span>Hacer mi pedido · <span class="num" id="waTot">$0</span></span></a>
       <p class="err" id="err" role="alert"></p>
-      <p class="hint">Se abre WhatsApp con tu pedido escrito. Queda confirmado cuando Tibia te responda.</p>
+      <p class="hint">Se abre WhatsApp con tu pedido escrito. Queda confirmado cuando Kuki te responda.</p>
     </div>
   </div>
 </div>
@@ -677,7 +678,7 @@ body.novote .app{padding-bottom:120px}
 <script>
 (()=>{
 /* =====================================================================
-   Tibia Galletería · web de pedidos
+   Kuki Galletería · web de pedidos
    La configuración, los productos, los cupos y la votación se leen de la
    hoja de Google Sheets a través de Apps Script (API_URL). Si la API no
    responde, la web funciona con los valores de respaldo de abajo.
@@ -813,10 +814,9 @@ const shopOpen=()=>CFG.abierta&&horns.length>0;
 
 /* ---------- Logo ---------- */
 let bites=0;
-const drawLogo=()=>$('#logo').innerHTML=cookie(LOGO,3,bites);
-drawLogo();
 $('#logo').addEventListener('click',()=>{const[x,y]=center($('#logo'));bites++;crumbs(x+10,y,'#D9A262',7);buzz(12);
-  if(bites>3){bites=0;toast('¡Ñam! Las de verdad salen en la próxima hornada')}drawLogo()});
+  if(!reduced)$('#logo img').animate([{transform:'rotate(0)'},{transform:'rotate(-14deg) scale(.92)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:420,easing:'ease-out'});
+  if(bites>3){bites=0;toast('¡Ñam! Las de verdad salen en la próxima hornada')}});
 
 /* ---------- Héroe ---------- */
 function buildHorns(){const w=$('#horns');$$('.horn',w).forEach(b=>b.remove());
@@ -969,7 +969,7 @@ function renderChips(){
   $('#cashF').hidden=!(when==='later'&&pay==='Efectivo');
   const rq=$('#payReq');rq.textContent=pay?'✓ Listo':'Obligatorio';rq.classList.toggle('ok',!!pay);
   $('#payNote').innerHTML=when==='now'
-    ?`<div class="paybox"><b>Aquí no se cobra nada todavía. Así funciona:</b><ol><li>Envías tu pedido por WhatsApp.</li><li>Tibia te responde con ${pay==='Llave Bre-B'?'la llave Bre-B':pay==='Nequi'?'el número de Nequi':'el número de Nequi, la llave Bre-B'} o un link de pago.</li><li>Pagas y envías el comprobante por el mismo chat. Así tu pedido queda asegurado.</li></ol></div>`
+    ?`<div class="paybox"><b>Aquí no se cobra nada todavía. Así funciona:</b><ol><li>Envías tu pedido por WhatsApp.</li><li>Kuki te responde con ${pay==='Llave Bre-B'?'la llave Bre-B':pay==='Nequi'?'el número de Nequi':'el número de Nequi, la llave Bre-B'} o un link de pago.</li><li>Pagas y envías el comprobante por el mismo chat. Así tu pedido queda asegurado.</li></ol></div>`
     :(pay==='Efectivo'?'Pagas en efectivo cuando recibes tus galletas.':pay?`Pagas por ${pay} cuando recibes tus galletas.`:'Pagas cuando recibes tus galletas.')}
 function setWhen(w){when=w;$('#pNow').setAttribute('aria-pressed',w==='now');$('#pLater').setAttribute('aria-pressed',w==='later');placePill($('#seg'),w==='now'?$('#pNow'):$('#pLater'));renderChips();updateSum();buzz(6)}
 $('#pNow').addEventListener('click',()=>setWhen('now'));$('#pLater').addEventListener('click',()=>setWhen('later'));
@@ -990,7 +990,7 @@ $('#items').addEventListener('click',e=>{const d=e.target.closest('[data-del]');
 
 function totals(){cart.forEach(it=>it.price=priceFor(it.type,it.comp));const sub=cart.reduce((a,b)=>a+b.price,0);return{sub,total:sub}}
 function waText(){const h=horns[hornIdx],{sub,total}=totals();const name=$('#fName').value.trim(),addr=$('#fAddr').value.trim(),cash=$('#fCash').value.trim();
-  let t=`¡Hola, Tibia! 🍪 Quiero hacer un pedido.\n\n*Pedido ${draftCode}*\n*Hornada:* ${h?longDay(h).toLowerCase():'(sin fecha)'}, sale a las ${hourTxt(CFG.horaHorneado)}.\n\n`;
+  let t=`¡Hola, Kuki! 🍪 Quiero hacer un pedido.\n\n*Pedido ${draftCode}*\n*Hornada:* ${h?longDay(h).toLowerCase():'(sin fecha)'}, sale a las ${hourTxt(CFG.horaHorneado)}.\n\n`;
   cart.forEach(it=>t+=`• ${BOXES[it.type].label}: ${compText(it.comp)} — ${fmt(it.price)}\n`);
   t+=`\nSubtotal: ${fmt(sub)}\nDomicilio: gratis\n*Total: ${fmt(total)}*\n\n`;
   t+=`*Entrega:* domicilio a ${addr||'(dirección)'}. Franja ${slotT}.\n`;
@@ -999,7 +999,7 @@ function waText(){const h=horns[hornIdx],{sub,total}=totals();const name=$('#fNa
   return t.replace(/ /g,' ')}
 function updateSum(){const{sub,total}=totals();
   $('#sum').innerHTML=`<div><span>Galletas (${cartCount()})</span><span class="num">${fmt(sub)}</span></div><div><span>Domicilio</span><span>Gratis</span></div>`+
-   `<div class="tot"><span>Total</span><span class="num" id="sumTot"></span></div><span class="payok">${when==='now'?'Pagas antes, cuando Tibia te envíe los datos':'Pagas al recibir'}${pay?' · '+pay:''}</span>`;
+   `<div class="tot"><span>Total</span><span class="num" id="sumTot"></span></div><span class="payok">${when==='now'?'Pagas antes, cuando Kuki te envíe los datos':'Pagas al recibir'}${pay?' · '+pay:''}</span>`;
   const st=$('#sumTot');st.dataset.v=$('#waTot').dataset.v||0;roll(st,total);roll($('#waTot'),total);
   $('#sendWa').href=`https://wa.me/${CFG.whatsapp}?text=`+encodeURIComponent(waText())}
 let errEl=null;
@@ -1028,7 +1028,7 @@ $('#sendWa').addEventListener('click',e=>{const m=validate();if(m){e.preventDefa
   const dd=h.day.toLocaleDateString('es-CO',{weekday:'long'});
   $('#tl').innerHTML=`<div class="tl-s ok"><span class="dc">✓</span><div><b>Mensaje preparado</b><span>Pedido ${draftCode} · ${fmt(total)}</span></div></div>
     <div class="tl-s"><span class="dc">2</span><div><b>Envíalo en WhatsApp</b><span>Toca enviar en el chat que se abrió</span></div></div>
-    <div class="tl-s"><span class="dc">3</span><div><b>Tibia te confirma</b><span>${when==='now'?'Te enviamos los datos de pago y confirmamos al recibir el comprobante':'Revisamos disponibilidad y horario'}</span></div></div>
+    <div class="tl-s"><span class="dc">3</span><div><b>Kuki te confirma</b><span>${when==='now'?'Te enviamos los datos de pago y confirmamos al recibir el comprobante':'Revisamos disponibilidad y horario'}</span></div></div>
     <div class="tl-s"><span class="dc">4</span><div><b>Al horno y a tu puerta</b><span>${cap1(dd)} ${hourTxt(CFG.horaHorneado)} · entrega ${esc(slotT)} · ${when==='now'?'pago por adelantado':'pagas al recibir'}</span></div></div>`;
   $('#shForm').hidden=true;$('#shDone').hidden=false;$('#shFoot').hidden=true;$('#shTitle').textContent='Casi listo';
   cart=[];draftCode=newCode();buildHorns();refresh();buzz([20,60,20,60,40]);

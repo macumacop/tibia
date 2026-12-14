@@ -1,6 +1,6 @@
-# Tibia Galletería
+# Kuki Galletería
 
-Web de pedidos por encargo de Tibia (La Samaria, Ibagué). Los clientes arman su caja, eligen la hornada y envían el pedido por WhatsApp. El dueño administra todo desde una hoja de Google Sheets.
+Web de pedidos por encargo de Kuki (antes Tibia; La Samaria, Ibagué). Los clientes arman su caja, eligen la hornada y envían el pedido por WhatsApp. El dueño administra todo desde una hoja de Google Sheets.
 
 Diseño y desarrollo: [Macgráficas](https://macgraficas.com/).
 
@@ -63,7 +63,7 @@ Después de cambiar variables: *Implementaciones* → *Reintentar implementació
 
 - **Hornada**: galletas comprometidas vs. cupo, bandejas, ventas, sabores a hornear (con lista para tachar) y masas.
 - **Pedidos**: confirmar, marcar horneado, en camino, entregado o cancelar (cancelar libera cupo). Los marcados *Revisar* aparecen primero.
-- **Ajustes**: abrir o cerrar la tienda, cupo por hornada, votación, mostrar u ocultar sabores y cerrar fechas.
+- **Ajustes**: abrir o cerrar la tienda, cupo por hornada, votación, **días de hornada, hora de horno y corte de pedidos**, mostrar u ocultar sabores y cerrar fechas. Los días y horas se guardan en la hoja «Configuración» (filas *Días de hornada*, *Hora de horneado* y *Hora de corte*).
 
 Precios, sabores nuevos y textos se siguen editando en la hoja.
 

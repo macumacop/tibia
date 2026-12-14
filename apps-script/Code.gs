@@ -284,14 +284,33 @@ function adminProducto_(d) {
 }
 
 function adminConfig_(d) {
-  const permitidos = { 'Tienda abierta': 'sino', 'Votación activa': 'sino', 'Cupo por hornada': 'num' };
-  const tipo = permitidos[d.clave]; if (!tipo) return { ok: false, error: 'Ajuste no permitido' };
-  const f = filaPor_('Configuración', 1, d.clave); if (!f) return { ok: false, error: 'Ajuste no encontrado' };
+  // Solo estos ajustes se pueden cambiar desde el panel (clave sin tildes → tipo).
+  const permitidos = {
+    'tienda abierta': 'sino', 'votacion activa': 'sino', 'cupo por hornada': 'num',
+    'dias de hornada': 'dias', 'hora de horneado': 'hora', 'hora de corte': 'hora'
+  };
+  const clave = sinTildes_(d.clave), tipo = permitidos[clave];
+  if (!tipo) return { ok: false, error: 'Ajuste no permitido' };
+  const f = filaConfig_(clave); if (!f) return { ok: false, error: 'Ajuste no encontrado' };
   let v = d.valor;
   if (tipo === 'sino') v = v ? 'Sí' : 'No';
   if (tipo === 'num') { v = Math.floor(num_(v, -1)); if (v < 0 || v > 1000) return { ok: false, error: 'Número no válido' }; }
+  if (tipo === 'hora') { v = Math.floor(num_(v, -1)); if (v < 5 || v > 23) return { ok: false, error: 'Hora no válida' }; }
+  if (tipo === 'dias') {
+    const orden = [1, 2, 3, 4, 5, 6, 0], nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const sel = Array.isArray(d.valor) ? d.valor.map(Number).filter(n => n >= 0 && n <= 6 && n === Math.floor(n)) : [];
+    if (!sel.length) return { ok: false, error: 'Elige al menos un día' };
+    v = orden.filter(n => sel.indexOf(n) >= 0).map(n => nombres[n]).join(', ');
+  }
   sheet_('Configuración').getRange(f, 2).setValue(v);
   return { ok: true };
+}
+
+// Fila de «Configuración» por nombre del ajuste, sin importar tildes ni mayúsculas.
+function filaConfig_(claveSinTildes) {
+  const sh = sheet_('Configuración'), v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+  for (let i = 1; i < v.length; i++) if (sinTildes_(v[i][0]) === claveSinTildes) return i + 1;
+  return 0;
 }
 
 function adminFecha_(d) {
